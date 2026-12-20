@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <AssemblyName>MaskedMimic</AssemblyName>
+    <RootNamespace>MaskedMimic</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <!-- Maschinenspezifische Pfade (nicht im Repo): siehe LocalPaths.props.example -->
+  <Import Project="..\..\LocalPaths.props" Condition="Exists('..\..\LocalPaths.props')" />
+
+  <ItemGroup>
+    <PackageReference Include="BepInEx.Core" Version="5.4.21" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(LethalCompanyManaged)' != ''">
+    <Reference Include="Assembly-CSharp"><HintPath>$(LethalCompanyManaged)\Assembly-CSharp.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine"><HintPath>$(LethalCompanyManaged)\UnityEngine.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.CoreModule"><HintPath>$(LethalCompanyManaged)\UnityEngine.CoreModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.AudioModule"><HintPath>$(LethalCompanyManaged)\UnityEngine.AudioModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.AnimationModule"><HintPath>$(LethalCompanyManaged)\UnityEngine.AnimationModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.PhysicsModule"><HintPath>$(LethalCompanyManaged)\UnityEngine.PhysicsModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UI"><HintPath>$(LethalCompanyManaged)\UnityEngine.UI.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.Netcode.Runtime"><HintPath>$(LethalCompanyManaged)\Unity.Netcode.Runtime.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.Netcode.Components"><HintPath>$(LethalCompanyManaged)\Unity.Netcode.Components.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.Collections"><HintPath>$(LethalCompanyManaged)\Unity.Collections.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.TextMeshPro"><HintPath>$(LethalCompanyManaged)\Unity.TextMeshPro.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.InputSystem"><HintPath>$(LethalCompanyManaged)\Unity.InputSystem.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="DissonanceVoip"><HintPath>$(LethalCompanyManaged)\DissonanceVoip.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+
+  <!-- Nach dem Build die DLL automatisch ins Dev-Profil kopieren (falls konfiguriert) -->
+  <Target Name="CopyToDevProfile" AfterTargets="Build" Condition="'$(ProfileRoot)' != '' And Exists('$(ProfileRoot)')">
+    <MakeDir Directories="$(ProfileRoot)\BepInEx\plugins\MaskedMimic" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(ProfileRoot)\BepInEx\plugins\MaskedMimic" />
+  </Target>
+
+</Project>

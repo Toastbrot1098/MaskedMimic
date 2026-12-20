@@ -1,0 +1,7 @@
+<Project>
+  <!-- Kopiere diese Datei nach LocalPaths.props und passe die Pfade an. LocalPaths.props steht in .gitignore. -->
+  <PropertyGroup>
+    <LethalCompanyManaged>D:\Program Files (x86)\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed</LethalCompanyManaged>
+    <ProfileRoot>C:\Users\DEIN_NAME\AppData\Roaming\Thunderstore Mod Manager\DataFolder\LethalCompany\profiles\MaskDev</ProfileRoot>
+  </PropertyGroup>
+</Project>
