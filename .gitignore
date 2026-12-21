@@ -10,3 +10,6 @@ voice_data/
 *.onnx
 *.gguf
 .env
+# Lokale Hilfsdateien (Spielcode ist urheberrechtlich geschuetzt, nie ins Repo)
+_decompiled/
+tools/
