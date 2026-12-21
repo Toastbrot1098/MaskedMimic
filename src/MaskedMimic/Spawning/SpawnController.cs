@@ -12,7 +12,6 @@ namespace MaskedMimic.Spawning
     internal class SpawnController : MonoBehaviour
     {
         private bool wasLanded;
-        private EnemyType maskedType;
 
         private void Update()
         {
@@ -126,19 +125,7 @@ namespace MaskedMimic.Spawning
 
         private bool SpawnMasked(Vector3 position, float yRot)
         {
-            if (maskedType == null)
-                maskedType = Resources.FindObjectsOfTypeAll<EnemyType>()
-                    .FirstOrDefault(t => t.enemyPrefab != null && t.enemyPrefab.GetComponent<MaskedPlayerEnemy>() != null);
-
-            if (maskedType == null)
-            {
-                Plugin.Log.LogError("EnemyType des Masked nicht gefunden.");
-                return false;
-            }
-
-            RoundManager.Instance.SpawnEnemyGameObject(position, yRot, -1, maskedType);
-            Plugin.Log.LogInfo($"Masked gespawnt bei {position}");
-            return true;
+            return MaskedFactory.Spawn(position, yRot) != null;
         }
     }
 }

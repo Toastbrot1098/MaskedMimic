@@ -12,7 +12,7 @@ namespace MaskedMimic
     {
         public const string Guid = "com.lopix.maskedmimic";
         public const string Name = "MaskedMimic";
-        public const string Version = "0.3.0";
+        public const string Version = "0.4.0";
     }
 
     [BepInPlugin(PluginInfo.Guid, PluginInfo.Name, PluginInfo.Version)]
@@ -32,6 +32,9 @@ namespace MaskedMimic
         internal static ConfigEntry<float> SpawnChanceOutdoor;
         internal static ConfigEntry<float> SpawnDelayMin;
         internal static ConfigEntry<float> SpawnDelayMax;
+        internal static ConfigEntry<bool> CorpseEnabled;
+        internal static ConfigEntry<float> CorpseChance;
+        internal static ConfigEntry<float> CorpseNearbyRadius;
         internal static ConfigEntry<bool> DebugSpawnEnabled;
         internal static ConfigEntry<Key> DebugSpawnKey;
 
@@ -57,6 +60,12 @@ namespace MaskedMimic
                 "Earliest time (seconds after landing) a masked can spawn.");
             SpawnDelayMax = Config.Bind("Spawning", "DelayMaxSeconds", 180f,
                 "Latest time (seconds after landing) a masked can spawn.");
+            CorpseEnabled = Config.Bind("Corpse", "CorpseBecomesMasked", true,
+                "A dead player's body can rise as a masked (copy of that player) once no other living player is nearby.");
+            CorpseChance = Config.Bind("Corpse", "Chance", 25f,
+                new ConfigDescription("Chance in percent per death that the body is allowed to rise as a masked.", percent));
+            CorpseNearbyRadius = Config.Bind("Corpse", "NearbyRadius", 20f,
+                "Distance in meters. The body only rises when no other living player is closer than this.");
             DebugSpawnEnabled = Config.Bind("Debug", "SpawnKeyEnabled", true,
                 "Lets the host spawn a masked next to themselves with a key press (for testing).");
             DebugSpawnKey = Config.Bind("Debug", "SpawnKey", Key.F9,
@@ -67,6 +76,7 @@ namespace MaskedMimic
 
             gameObject.hideFlags = HideFlags.HideAndDontSave;
             gameObject.AddComponent<SpawnController>();
+            gameObject.AddComponent<CorpseTracker>();
 
             Log.LogInfo($"{PluginInfo.Name} {PluginInfo.Version} geladen.");
         }
