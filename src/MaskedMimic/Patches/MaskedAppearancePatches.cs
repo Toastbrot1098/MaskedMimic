@@ -10,7 +10,12 @@ namespace MaskedMimic.Patches
     {
         [HarmonyPostfix]
         [HarmonyPatch(nameof(MaskedPlayerEnemy.Start))]
-        private static void StartPostfix(MaskedPlayerEnemy __instance) => ApplyMaskHiding(__instance);
+        private static void StartPostfix(MaskedPlayerEnemy __instance)
+        {
+            ApplyMaskHiding(__instance);
+            if (Plugin.StabilizeRadarDot.Value)
+                MaskedMimic.Visuals.RadarDotStabilizer.Attach(__instance);
+        }
 
         [HarmonyPostfix]
         [HarmonyPatch(nameof(MaskedPlayerEnemy.SetMaskType))]

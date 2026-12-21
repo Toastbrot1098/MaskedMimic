@@ -12,7 +12,7 @@ namespace MaskedMimic
     {
         public const string Guid = "com.lopix.maskedmimic";
         public const string Name = "MaskedMimic";
-        public const string Version = "0.4.0";
+        public const string Version = "0.4.1";
     }
 
     [BepInPlugin(PluginInfo.Guid, PluginInfo.Name, PluginInfo.Version)]
@@ -24,6 +24,7 @@ namespace MaskedMimic
         // Appearance
         internal static ConfigEntry<bool> HideMask;
         internal static ConfigEntry<bool> HideZombieArms;
+        internal static ConfigEntry<bool> StabilizeRadarDot;
         // Nametags
         internal static ConfigEntry<bool> HideNametags;
         internal static ConfigEntry<bool> ShowNametagsInOrbit;
@@ -46,6 +47,8 @@ namespace MaskedMimic
                 "Hides the mask (and its glowing eyes) of masked enemies so they look like normal players.");
             HideZombieArms = Config.Bind("Appearance", "HideZombieArms", true,
                 "Prevents masked enemies from raising their arms (zombie pose).");
+            StabilizeRadarDot = Config.Bind("Appearance", "StabilizeRadarDot", true,
+                "Stops the wildly spinning direction indicator of masked enemies on the ship radar.");
             HideNametags = Config.Bind("Nametags", "HideNametags", true,
                 "Hides the nametags of ALL players, so nobody can tell players and mimics apart by name.");
             ShowNametagsInOrbit = Config.Bind("Nametags", "ShowNametagsInOrbit", true,
