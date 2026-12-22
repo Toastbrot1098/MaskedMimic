@@ -13,3 +13,5 @@ voice_data/
 # Lokale Hilfsdateien (Spielcode ist urheberrechtlich geschuetzt, nie ins Repo)
 _decompiled/
 tools/
+
+dist/
