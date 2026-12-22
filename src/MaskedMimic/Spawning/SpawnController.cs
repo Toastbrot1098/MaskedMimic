@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Linq;
 using GameNetcodeStuff;
+using MaskedMimic.Mimicry;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.AI;
@@ -11,10 +12,18 @@ namespace MaskedMimic.Spawning
     // Laeuft nur beim Host: wuerfelt pro Runde die Spawn-Chancen aus und bietet den Debug-Spawn per Taste.
     internal class SpawnController : MonoBehaviour
     {
+        internal static SpawnController Instance;
         private bool wasLanded;
+
+        private void Awake()
+        {
+            Instance = this;
+        }
 
         private void Update()
         {
+            MimicNetwork.EnsureRegistered();
+
             var round = StartOfRound.Instance;
             var network = NetworkManager.Singleton;
             if (round == null || network == null || !network.IsServer)

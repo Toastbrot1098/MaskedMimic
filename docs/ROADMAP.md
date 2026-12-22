@@ -7,6 +7,9 @@ Alle Modelle laufen lokal und nur beim Host. Alle Spieler brauchen die Mod (Anze
 - Eintrag im Schiffscomputer mit dem Namen des Originals (Namens-Suffix "2" des Spiels abfangen, Reihenfolge der Liste bei allen Clients gleich halten).
 - Anzug/Skin-Kopie: Vanilla-Anzug, MoreSuits, MoreCompany-Cosmetics (JigglePhysics, Furry Tails), danach ein allgemeiner Fallback fuer andere Mods. Per Config abschaltbar.
 
+## Reihenfolge (festgelegt): 2b, dann 5 (Verhalten), danach 3 und 4 (Stimme), dann 6.
+Der Python-Server wird vom Plugin automatisch mit dem Spiel gestartet und gestoppt.
+
 ## Schritt 3 - Stimmen einsammeln (Client)
 - Warn-Popup im Lethal-Company-Stil (einmal pro Profil und wenn ein neuer Spieler beitritt).
 - Jeder Client schneidet sein eigenes Mikro lokal mit (Sprachaktivitaet), sendet Clips ueber eigene Netcode-Nachrichten an den Host.

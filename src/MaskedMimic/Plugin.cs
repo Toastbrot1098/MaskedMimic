@@ -2,6 +2,7 @@ using BepInEx;
 using BepInEx.Configuration;
 using BepInEx.Logging;
 using HarmonyLib;
+using MaskedMimic.Mimicry;
 using MaskedMimic.Spawning;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -12,7 +13,7 @@ namespace MaskedMimic
     {
         public const string Guid = "com.lopix.maskedmimic";
         public const string Name = "MaskedMimic";
-        public const string Version = "0.4.1";
+        public const string Version = "0.5.0";
     }
 
     [BepInPlugin(PluginInfo.Guid, PluginInfo.Name, PluginInfo.Version)]
@@ -33,6 +34,10 @@ namespace MaskedMimic
         internal static ConfigEntry<float> SpawnChanceOutdoor;
         internal static ConfigEntry<float> SpawnDelayMin;
         internal static ConfigEntry<float> SpawnDelayMax;
+        internal static ConfigEntry<bool> MimicCopyPlayers;
+        internal static ConfigEntry<MimicSelection> MimicSelectionMode;
+        internal static ConfigEntry<float> MimicNotNearbyDistance;
+        internal static ConfigEntry<bool> MimicIncludeDead;
         internal static ConfigEntry<bool> CorpseEnabled;
         internal static ConfigEntry<float> CorpseChance;
         internal static ConfigEntry<float> CorpseNearbyRadius;
@@ -63,6 +68,14 @@ namespace MaskedMimic
                 "Earliest time (seconds after landing) a masked can spawn.");
             SpawnDelayMax = Config.Bind("Spawning", "DelayMaxSeconds", 180f,
                 "Latest time (seconds after landing) a masked can spawn.");
+            MimicCopyPlayers = Config.Bind("Mimic", "CopyPlayers", true,
+                "Spawned masked copy a real player (suit, cosmetics, name on the ship monitor). Host decides.");
+            MimicSelectionMode = Config.Bind("Mimic", "Selection", MimicSelection.NotNearby,
+                "NotNearby = prefer a player who is not close to the masked. Random = any player.");
+            MimicNotNearbyDistance = Config.Bind("Mimic", "NotNearbyDistance", 25f,
+                "Distance in meters for the NotNearby selection.");
+            MimicIncludeDead = Config.Bind("Mimic", "IncludeDeadPlayers", true,
+                "Dead players (with a body this round) can be copied too.");
             CorpseEnabled = Config.Bind("Corpse", "CorpseBecomesMasked", true,
                 "A dead player's body can rise as a masked (copy of that player) once no other living player is nearby.");
             CorpseChance = Config.Bind("Corpse", "Chance", 25f,

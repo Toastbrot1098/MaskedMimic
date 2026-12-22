@@ -100,7 +100,7 @@ namespace MaskedMimic.Spawning
             bool inFactory = position.y < -80f;
             Vector3 spawnPosition = NavMesh.SamplePosition(position, out var hit, 5f, NavMesh.AllAreas) ? hit.position : position;
 
-            var masked = MaskedFactory.Spawn(spawnPosition, body.transform.eulerAngles.y);
+            var masked = MaskedFactory.Spawn(spawnPosition, body.transform.eulerAngles.y, assignTarget: false);
             if (masked == null) return;
 
             // Gleiche Schritte wie die Vanilla-Maskenverwandlung (siehe MaskedPlayerEnemy), nur ohne Kill-Animation.

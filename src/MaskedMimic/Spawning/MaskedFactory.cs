@@ -1,4 +1,5 @@
 using System.Linq;
+using MaskedMimic.Mimicry;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -9,7 +10,7 @@ namespace MaskedMimic.Spawning
     {
         private static EnemyType maskedType;
 
-        public static MaskedPlayerEnemy Spawn(Vector3 position, float yRot)
+        public static MaskedPlayerEnemy Spawn(Vector3 position, float yRot, bool assignTarget = true)
         {
             if (maskedType == null)
                 maskedType = Resources.FindObjectsOfTypeAll<EnemyType>()
@@ -26,7 +27,16 @@ namespace MaskedMimic.Spawning
                 return null;
 
             Plugin.Log.LogInfo($"Masked gespawnt bei {position}");
-            return networkObject.GetComponent<MaskedPlayerEnemy>() ?? networkObject.GetComponentInChildren<MaskedPlayerEnemy>();
+            var masked = networkObject.GetComponent<MaskedPlayerEnemy>() ?? networkObject.GetComponentInChildren<MaskedPlayerEnemy>();
+
+            if (masked != null && assignTarget && Plugin.MimicCopyPlayers.Value)
+            {
+                var target = MimicSelector.Pick(position);
+                if (target != null)
+                    MimicNetwork.AssignOnHost(masked, target);
+            }
+
+            return masked;
         }
     }
 }
