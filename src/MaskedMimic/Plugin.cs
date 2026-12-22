@@ -13,7 +13,7 @@ namespace MaskedMimic
     {
         public const string Guid = "com.lopix.maskedmimic";
         public const string Name = "MaskedMimic";
-        public const string Version = "0.5.0";
+        public const string Version = "0.5.1";
     }
 
     [BepInPlugin(PluginInfo.Guid, PluginInfo.Name, PluginInfo.Version)]
@@ -38,6 +38,7 @@ namespace MaskedMimic
         internal static ConfigEntry<MimicSelection> MimicSelectionMode;
         internal static ConfigEntry<float> MimicNotNearbyDistance;
         internal static ConfigEntry<bool> MimicIncludeDead;
+        internal static ConfigEntry<bool> FixMimicBodycam;
         internal static ConfigEntry<bool> CorpseEnabled;
         internal static ConfigEntry<float> CorpseChance;
         internal static ConfigEntry<float> CorpseNearbyRadius;
@@ -76,6 +77,8 @@ namespace MaskedMimic
                 "Distance in meters for the NotNearby selection.");
             MimicIncludeDead = Config.Bind("Mimic", "IncludeDeadPlayers", true,
                 "Dead players (with a body this round) can be copied too.");
+            FixMimicBodycam = Config.Bind("Mimic", "FixMonitorBodycam", true,
+                "Ship monitor: the body cam of a mimic entry looks from the mimic's head like it does for real players.");
             CorpseEnabled = Config.Bind("Corpse", "CorpseBecomesMasked", true,
                 "A dead player's body can rise as a masked (copy of that player) once no other living player is nearby.");
             CorpseChance = Config.Bind("Corpse", "Chance", 25f,
