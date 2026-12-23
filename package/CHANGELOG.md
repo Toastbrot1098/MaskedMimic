@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.6.0
+- New behavior system: mimics act like a teammate (follow groups, explore, approach lone players), get exposed by staring, hitting, fleeing players or being alone with one player, then hunt or flee and disguise again.
+- Mimics only use the normal walkable nav mesh by default and cannot kill by touching while disguised.
+
+## 0.5.2
+- Monitor body cam is calmer and no longer clips into the ground.
+
+## 0.5.0 / 0.5.1
+- Spawned masked copy a real player (suit, MoreCompany cosmetics) and are listed on the ship monitor under that player's name.
+- Selection of the copied player is configurable; dead players can be copied too.
+- Monitor body cam of the mimic entry looks from head height.
+
 ## 0.4.1
 - Fixed the wildly spinning direction indicator of masked enemies on the ship radar.
 

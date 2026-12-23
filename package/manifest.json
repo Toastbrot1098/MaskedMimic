@@ -1,8 +1,8 @@
 {
   "name": "MaskedMimic",
-  "version_number": "0.4.1",
+  "version_number": "0.6.0",
   "website_url": "",
-  "description": "Masked enemies without masks that look like real players: hidden nametags, spawn chance on every moon, stable radar dot, bodies that can rise as masked. Early version.",
+  "description": "Masked enemies that copy a real player (suit, cosmetics, monitor entry), act like a teammate until exposed, then hunt or disguise again. Nametags hidden, spawns on every moon. Early version.",
   "dependencies": [
     "BepInEx-BepInExPack-5.4.2100"
   ]
