@@ -15,3 +15,10 @@ _decompiled/
 tools/
 
 dist/
+
+# KI-Server: Umgebung, Modelle und Stimmproben nie ins Repo
+ai-server/venv/
+ai-server/models/
+ai-server/samples/
+ai-server/*.log
+__pycache__/
