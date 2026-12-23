@@ -2,6 +2,7 @@ using BepInEx;
 using BepInEx.Configuration;
 using BepInEx.Logging;
 using HarmonyLib;
+using MaskedMimic.Behavior;
 using MaskedMimic.Mimicry;
 using MaskedMimic.Spawning;
 using UnityEngine;
@@ -13,7 +14,7 @@ namespace MaskedMimic
     {
         public const string Guid = "com.lopix.maskedmimic";
         public const string Name = "MaskedMimic";
-        public const string Version = "0.5.2";
+        public const string Version = "0.6.0";
     }
 
     [BepInPlugin(PluginInfo.Guid, PluginInfo.Name, PluginInfo.Version)]
@@ -89,6 +90,8 @@ namespace MaskedMimic
                 "Lets the host spawn a masked next to themselves with a key press (for testing).");
             DebugSpawnKey = Config.Bind("Debug", "SpawnKey", Key.F9,
                 "Key that spawns a masked near the host during a round.");
+
+            BrainConfig.Init(Config);
 
             Harmony = new Harmony(PluginInfo.Guid);
             Harmony.PatchAll();

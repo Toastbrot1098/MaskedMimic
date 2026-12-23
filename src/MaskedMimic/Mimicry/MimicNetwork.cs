@@ -1,5 +1,6 @@
 using System.Collections;
 using GameNetcodeStuff;
+using MaskedMimic.Behavior;
 using MaskedMimic.Spawning;
 using Unity.Collections;
 using Unity.Netcode;
@@ -47,6 +48,18 @@ namespace MaskedMimic.Mimicry
 
             if (masked == null || target == null) yield break;
 
+            Apply(masked, target);
+            Send(masked, target);
+
+            if (BrainConfig.Enabled.Value && masked.GetComponent<MimicBrain>() == null)
+                masked.gameObject.AddComponent<MimicBrain>().Init(masked);
+        }
+
+        // Host: weist einem bestehenden Mimic einen neuen Spieler zu (z. B. nach erneutem Tarnen).
+        public static void Reassign(MaskedPlayerEnemy masked, PlayerControllerB target)
+        {
+            if (masked == null || target == null) return;
+            masked.mimickingPlayer = target;
             Apply(masked, target);
             Send(masked, target);
         }
@@ -98,14 +111,24 @@ namespace MaskedMimic.Mimicry
         // Laeuft auf Host und Clients: gleicher Anzug, gleiche Cosmetics (ueber MoreCompany), Eintrag im Schiffscomputer.
         private static void Apply(MaskedPlayerEnemy masked, PlayerControllerB target)
         {
-            if (masked.GetComponent<MimicMarker>() != null) return;
+            var marker = masked.GetComponent<MimicMarker>();
+            if (marker != null && marker.Target == target) return;
 
             masked.mimickingPlayer = target;
             masked.SetSuit(target.currentSuitID);
             // MoreCompany haengt die Cosmetics an, sobald SetEnemyOutside mit gesetztem Vorbild laeuft.
             masked.SetEnemyOutside(masked.isOutside);
 
-            var marker = masked.gameObject.AddComponent<MimicMarker>();
+            if (marker == null)
+            {
+                marker = masked.gameObject.AddComponent<MimicMarker>();
+            }
+            else if (marker.RadarTransform != null)
+            {
+                StartOfRound.Instance?.mapScreen?.RemoveTargetFromRadar(marker.RadarTransform);
+                marker.RadarTransform = null;
+            }
+
             marker.Target = target;
             marker.RadarTransform = MimicRadar.Register(masked, target.playerUsername);
 
