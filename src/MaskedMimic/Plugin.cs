@@ -5,6 +5,7 @@ using HarmonyLib;
 using MaskedMimic.Behavior;
 using MaskedMimic.Mimicry;
 using MaskedMimic.Spawning;
+using MaskedMimic.Voice;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -14,7 +15,7 @@ namespace MaskedMimic
     {
         public const string Guid = "com.lopix.maskedmimic";
         public const string Name = "MaskedMimic";
-        public const string Version = "0.6.0";
+        public const string Version = "0.7.0";
     }
 
     [BepInPlugin(PluginInfo.Guid, PluginInfo.Name, PluginInfo.Version)]
@@ -43,6 +44,14 @@ namespace MaskedMimic
         internal static ConfigEntry<bool> CorpseEnabled;
         internal static ConfigEntry<float> CorpseChance;
         internal static ConfigEntry<float> CorpseNearbyRadius;
+        internal static ConfigEntry<bool> VoiceEnabled;
+        internal static ConfigEntry<bool> VoiceAutoStart;
+        internal static ConfigEntry<string> VoiceServerPath;
+        internal static ConfigEntry<string> VoiceServerUrl;
+        internal static ConfigEntry<string> VoiceBackend;
+        internal static ConfigEntry<string> VoiceLanguage;
+        internal static ConfigEntry<string> VoiceDevSample;
+        internal static ConfigEntry<Key> VoiceTestKey;
         internal static ConfigEntry<bool> DebugSpawnEnabled;
         internal static ConfigEntry<Key> DebugSpawnKey;
 
@@ -86,6 +95,23 @@ namespace MaskedMimic
                 new ConfigDescription("Chance in percent per death that the body is allowed to rise as a masked.", percent));
             CorpseNearbyRadius = Config.Bind("Corpse", "NearbyRadius", 20f,
                 "Distance in meters. The body only rises when no other living player is closer than this.");
+            VoiceEnabled = Config.Bind("Voice", "Enabled", false,
+                "Turns on the local AI voice features (host only). Needs the separate AI server package.");
+            VoiceAutoStart = Config.Bind("Voice", "AutoStartServer", true,
+                "Start and stop the local AI server together with the game (host only).");
+            VoiceServerPath = Config.Bind("Voice", "ServerPath", "",
+                "Folder of the AI server (the ai-server folder).");
+            VoiceServerUrl = Config.Bind("Voice", "ServerUrl", "http://127.0.0.1:8765",
+                "Address of the local AI server.");
+            VoiceBackend = Config.Bind("Voice", "Backend", "xtts",
+                new ConfigDescription("Voice model: xtts (fast, less VRAM) or chatterbox (sounds better, slower).",
+                    new AcceptableValueList<string>("xtts", "chatterbox")));
+            VoiceLanguage = Config.Bind("Voice", "Language", "de",
+                "Language the mimics speak (de, en, ...).");
+            VoiceDevSample = Config.Bind("Voice", "DevSampleFile", "",
+                "Developer option: a WAV file used as voice sample for every copied player when testing.");
+            VoiceTestKey = Config.Bind("Voice", "TestKey", Key.F10,
+                "Host test key: the nearest mimic says a sentence with the copied player's voice.");
             DebugSpawnEnabled = Config.Bind("Debug", "SpawnKeyEnabled", true,
                 "Lets the host spawn a masked next to themselves with a key press (for testing).");
             DebugSpawnKey = Config.Bind("Debug", "SpawnKey", Key.F9,
@@ -99,6 +125,7 @@ namespace MaskedMimic
             gameObject.hideFlags = HideFlags.HideAndDontSave;
             gameObject.AddComponent<SpawnController>();
             gameObject.AddComponent<CorpseTracker>();
+            gameObject.AddComponent<VoiceTest>();
 
             Log.LogInfo($"{PluginInfo.Name} {PluginInfo.Version} geladen.");
         }
