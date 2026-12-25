@@ -22,3 +22,8 @@ ai-server/models/
 ai-server/samples/
 ai-server/*.log
 __pycache__/
+
+ai-server/venv-cb/
+
+ai-server/voices/
+ai-server/server_config.json
