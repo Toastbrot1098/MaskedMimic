@@ -15,7 +15,7 @@ namespace MaskedMimic
     {
         public const string Guid = "com.lopix.maskedmimic";
         public const string Name = "MaskedMimic";
-        public const string Version = "0.8.0";
+        public const string Version = "0.9.0";
     }
 
     [BepInPlugin(PluginInfo.Guid, PluginInfo.Name, PluginInfo.Version)]
@@ -45,6 +45,8 @@ namespace MaskedMimic
         internal static ConfigEntry<float> CorpseChance;
         internal static ConfigEntry<float> CorpseNearbyRadius;
         internal static ConfigEntry<string> RecordMyVoice;
+        internal static ConfigEntry<float> VoiceRecordThreshold;
+        internal static ConfigEntry<float> VoiceMaxSecondsPerSession;
         internal static ConfigEntry<bool> VoiceEnabled;
         internal static ConfigEntry<bool> VoiceAutoStart;
         internal static ConfigEntry<string> VoiceServerPath;
@@ -99,6 +101,10 @@ namespace MaskedMimic
             RecordMyVoice = Config.Bind("Voice", "RecordMyVoice", "Ask",
                 new ConfigDescription("Allow the mod to record short clips of YOUR voice (sent to the host only). Ask shows a popup once.",
                     new AcceptableValueList<string>("Ask", "Yes", "No")));
+            VoiceRecordThreshold = Config.Bind("Voice", "RecordThreshold", 0.01f,
+                "Microphone level (0-1) above which speech counts as speaking when recording voice clips.");
+            VoiceMaxSecondsPerSession = Config.Bind("Voice", "MaxSecondsPerSession", 240f,
+                "Stops recording your voice after this many seconds per game session.");
             VoiceEnabled = Config.Bind("Voice", "Enabled", false,
                 "Turns on the local AI voice features (host only). Needs the separate AI server package.");
             VoiceAutoStart = Config.Bind("Voice", "AutoStartServer", true,
@@ -131,6 +137,7 @@ namespace MaskedMimic
             gameObject.AddComponent<CorpseTracker>();
             gameObject.AddComponent<VoiceTest>();
             gameObject.AddComponent<ConsentPopup>();
+            gameObject.AddComponent<VoiceRecorder>();
 
             Log.LogInfo($"{PluginInfo.Name} {PluginInfo.Version} geladen.");
         }

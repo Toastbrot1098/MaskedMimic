@@ -22,15 +22,18 @@ namespace MaskedMimic.Voice
             "Folgt mir einfach, ich kenne den Weg."
         };
 
+        internal static VoiceTest Instance;
         private readonly ConcurrentQueue<Action> mainThread = new ConcurrentQueue<Action>();
         private bool serverChecked;
         private bool busy;
         private float notServerSince = -1f;
 
+        private void Awake() => Instance = this;
+
         private void Update()
         {
             while (mainThread.TryDequeue(out var action)) action();
-
+            VoiceNetwork.EnsureRegistered();
             if (!Plugin.VoiceEnabled.Value) return;
 
             var network = NetworkManager.Singleton;
@@ -136,31 +139,13 @@ namespace MaskedMimic.Voice
 
         private void Play(MimicMarker marker, byte[] wav, string playerId, double took)
         {
-            if (marker == null || !WavUtil.TryDecode(wav, out var samples, out int rate))
-            {
-                Plugin.Log.LogWarning("Sprachtest: Audio konnte nicht abgespielt werden.");
-                return;
-            }
+            if (marker == null) return;
+            MimicVoicePlayer.Play(marker.transform, wav, $"{playerId}, Server brauchte {took:0.0}s");
 
-            var clip = AudioClip.Create("MimicVoice", samples.Length, 1, rate, false);
-            clip.SetData(samples, 0);
-
-            var go = new GameObject("MimicVoice");
-            go.transform.SetParent(marker.transform, false);
-            go.transform.localPosition = Vector3.up * 1.6f;
-            var source = go.AddComponent<AudioSource>();
-            source.clip = clip;
-            source.spatialBlend = 1f;
-            source.rolloffMode = AudioRolloffMode.Linear;
-            source.minDistance = 4f;
-            source.maxDistance = 40f;
-            source.volume = 1f;
-            source.Play();
-            Destroy(go, clip.length + 1f);
-
-            Plugin.Log.LogInfo($"Mimic spricht als {playerId} ({clip.length:0.0}s Audio, Server brauchte {took:0.0}s).");
+            var masked = marker.GetComponent<MaskedPlayerEnemy>();
+            if (masked != null)
+                VoiceNetwork.BroadcastSpeech(masked.NetworkObjectId, wav);
         }
-
         private static void Tip(string message) => HUDManager.Instance?.DisplayTip("MaskedMimic", message);
 
         private void OnApplicationQuit() => AiServer.Stop();

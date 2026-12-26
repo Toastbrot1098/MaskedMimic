@@ -44,10 +44,22 @@ namespace MaskedMimic.Voice
             return (ready, seconds);
         }
 
-        public static async Task UploadClipAsync(string playerId, byte[] wav)
+        public static async Task<double> UploadClipAsync(string playerId, byte[] wav)
         {
             var response = await Http.PostAsync(Url + "/voice/" + Uri.EscapeDataString(playerId) + "/clip", new ByteArrayContent(wav));
             response.EnsureSuccessStatusCode();
+            return ParseSeconds(await response.Content.ReadAsStringAsync());
+        }
+
+        private static double ParseSeconds(string text)
+        {
+            int i = text.IndexOf("\"seconds\":", StringComparison.Ordinal);
+            if (i < 0) return 0;
+            int start = i + 10, end = start;
+            while (end < text.Length && (char.IsDigit(text[end]) || text[end] == '.')) end++;
+            double.TryParse(text.Substring(start, end - start), System.Globalization.NumberStyles.Float,
+                System.Globalization.CultureInfo.InvariantCulture, out double seconds);
+            return seconds;
         }
 
         public static async Task BuildVoiceAsync(string playerId)
