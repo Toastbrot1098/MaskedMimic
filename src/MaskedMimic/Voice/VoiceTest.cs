@@ -46,7 +46,7 @@ namespace MaskedMimic.Voice
                     {
                         bool alreadyRunning = await AiClient.IsReadyAsync();
                         if (!alreadyRunning)
-                            mainThread.Enqueue(AiServer.Start);
+                            mainThread.Enqueue(() => { AiServer.Start(); Task.Run(WatchHealthAsync); });
                     });
                 }
             }
@@ -81,6 +81,19 @@ namespace MaskedMimic.Voice
             string text = Phrases[UnityEngine.Random.Range(0, Phrases.Length)];
             busy = true;
             Task.Run(() => SpeakAsync(marker, playerId, text));
+        }
+
+        // Schreibt nach dem Start regelmaessig den Server-Status ins Log, bis er bereit ist (oder 10 Minuten um sind).
+        private async Task WatchHealthAsync()
+        {
+            for (int i = 0; i < 30; i++)
+            {
+                await Task.Delay(20000);
+                string health = await AiClient.HealthAsync();
+                string exit = AiServer.ExitInfo();
+                Plugin.Log.LogInfo("KI-Server Status: " + health + " | Prozess: " + exit);
+                if (health.Contains("\"ready\":true") || exit.StartsWith("beendet")) return;
+            }
         }
 
         private async Task SpeakAsync(MimicMarker marker, string playerId, string text)

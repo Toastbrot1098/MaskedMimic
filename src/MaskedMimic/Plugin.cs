@@ -15,7 +15,7 @@ namespace MaskedMimic
     {
         public const string Guid = "com.lopix.maskedmimic";
         public const string Name = "MaskedMimic";
-        public const string Version = "0.7.0";
+        public const string Version = "0.8.0";
     }
 
     [BepInPlugin(PluginInfo.Guid, PluginInfo.Name, PluginInfo.Version)]
@@ -44,6 +44,7 @@ namespace MaskedMimic
         internal static ConfigEntry<bool> CorpseEnabled;
         internal static ConfigEntry<float> CorpseChance;
         internal static ConfigEntry<float> CorpseNearbyRadius;
+        internal static ConfigEntry<string> RecordMyVoice;
         internal static ConfigEntry<bool> VoiceEnabled;
         internal static ConfigEntry<bool> VoiceAutoStart;
         internal static ConfigEntry<string> VoiceServerPath;
@@ -95,6 +96,9 @@ namespace MaskedMimic
                 new ConfigDescription("Chance in percent per death that the body is allowed to rise as a masked.", percent));
             CorpseNearbyRadius = Config.Bind("Corpse", "NearbyRadius", 20f,
                 "Distance in meters. The body only rises when no other living player is closer than this.");
+            RecordMyVoice = Config.Bind("Voice", "RecordMyVoice", "Ask",
+                new ConfigDescription("Allow the mod to record short clips of YOUR voice (sent to the host only). Ask shows a popup once.",
+                    new AcceptableValueList<string>("Ask", "Yes", "No")));
             VoiceEnabled = Config.Bind("Voice", "Enabled", false,
                 "Turns on the local AI voice features (host only). Needs the separate AI server package.");
             VoiceAutoStart = Config.Bind("Voice", "AutoStartServer", true,
@@ -126,6 +130,7 @@ namespace MaskedMimic
             gameObject.AddComponent<SpawnController>();
             gameObject.AddComponent<CorpseTracker>();
             gameObject.AddComponent<VoiceTest>();
+            gameObject.AddComponent<ConsentPopup>();
 
             Log.LogInfo($"{PluginInfo.Name} {PluginInfo.Version} geladen.");
         }

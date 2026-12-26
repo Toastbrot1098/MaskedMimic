@@ -1,5 +1,7 @@
+using System;
 using System.Diagnostics;
 using System.IO;
+using System.Text;
 
 namespace MaskedMimic.Voice
 {
@@ -7,6 +9,7 @@ namespace MaskedMimic.Voice
     internal static class AiServer
     {
         private static Process process;
+        private static StreamWriter logWriter;
 
         public static bool Running => process != null && !process.HasExited;
 
@@ -33,21 +36,42 @@ namespace MaskedMimic.Voice
             {
                 WorkingDirectory = folder,
                 UseShellExecute = false,
-                CreateNoWindow = true
+                CreateNoWindow = true,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                StandardOutputEncoding = Encoding.UTF8,
+                StandardErrorEncoding = Encoding.UTF8
             };
             info.EnvironmentVariables["HF_HUB_DISABLE_XET"] = "1";
             info.EnvironmentVariables["HF_HOME"] = Path.Combine(folder, "models", "hf");
             info.EnvironmentVariables["HF_HUB_DISABLE_SYMLINKS_WARNING"] = "1";
             info.EnvironmentVariables["MASKEDMIMIC_BACKEND"] = chatterbox ? "chatterbox" : "xtts";
+            info.EnvironmentVariables["PYTHONUNBUFFERED"] = "1";
+            info.EnvironmentVariables["PYTHONIOENCODING"] = "utf-8";
 
             try
             {
+                string logPath = Path.Combine(folder, "server_plugin.log");
+                logWriter = new StreamWriter(logPath, false, new UTF8Encoding(false)) { AutoFlush = true };
                 process = Process.Start(info);
-                Plugin.Log.LogInfo("KI-Server gestartet (Backend: " + (chatterbox ? "chatterbox" : "xtts") + ").");
+                process.OutputDataReceived += (s, e) => WriteLog(e.Data);
+                process.ErrorDataReceived += (s, e) => WriteLog(e.Data);
+                process.BeginOutputReadLine();
+                process.BeginErrorReadLine();
+                Plugin.Log.LogInfo("KI-Server gestartet (Backend: " + (chatterbox ? "chatterbox" : "xtts") + "). Ausgabe: " + logPath);
             }
-            catch (System.Exception e)
+            catch (Exception e)
             {
                 Plugin.Log.LogError("KI-Server konnte nicht gestartet werden: " + e.Message);
+            }
+        }
+
+        private static void WriteLog(string line)
+        {
+            if (line == null || logWriter == null) return;
+            lock (logWriter)
+            {
+                try { logWriter.WriteLine(line); } catch { }
             }
         }
 
@@ -63,6 +87,13 @@ namespace MaskedMimic.Voice
             }
             catch { }
             process = null;
+            try { logWriter?.Dispose(); } catch { }
+            logWriter = null;
+        }
+
+        public static string ExitInfo()
+        {
+            return process == null ? "kein Prozess" : (process.HasExited ? "beendet, Exit-Code " + process.ExitCode : "laeuft");
         }
     }
 }

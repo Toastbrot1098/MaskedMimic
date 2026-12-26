@@ -12,6 +12,12 @@ namespace MaskedMimic.Voice
 
         private static string Url => Plugin.VoiceServerUrl.Value.TrimEnd('/');
 
+        public static async Task<string> HealthAsync()
+        {
+            try { return await Http.GetStringAsync(Url + "/health"); }
+            catch (Exception e) { return "nicht erreichbar (" + e.GetType().Name + ")"; }
+        }
+
         public static async Task<bool> IsReadyAsync()
         {
             try
