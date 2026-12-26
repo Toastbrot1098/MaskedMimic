@@ -21,6 +21,15 @@ namespace MaskedMimic
     [BepInPlugin(PluginInfo.Guid, PluginInfo.Name, PluginInfo.Version)]
     public class Plugin : BaseUnityPlugin
     {
+#if THUNDERSTORE
+        // Thunderstore-Version: Englisch, und keine Stimmaufnahme, solange der Spieler sie nicht selbst einschaltet.
+        private const string DefaultLanguage = "en";
+        private const string DefaultRecordMyVoice = "No";
+#else
+        private const string DefaultLanguage = "de";
+        private const string DefaultRecordMyVoice = "Ask";
+#endif
+
         internal static ManualLogSource Log;
         internal static Harmony Harmony;
 
@@ -98,7 +107,7 @@ namespace MaskedMimic
                 new ConfigDescription("Chance in percent per death that the body is allowed to rise as a masked.", percent));
             CorpseNearbyRadius = Config.Bind("Corpse", "NearbyRadius", 20f,
                 "Distance in meters. The body only rises when no other living player is closer than this.");
-            RecordMyVoice = Config.Bind("Voice", "RecordMyVoice", "Ask",
+            RecordMyVoice = Config.Bind("Voice", "RecordMyVoice", DefaultRecordMyVoice,
                 new ConfigDescription("Allow the mod to record short clips of YOUR voice (sent to the host only). Ask shows a popup once.",
                     new AcceptableValueList<string>("Ask", "Yes", "No")));
             VoiceRecordThreshold = Config.Bind("Voice", "RecordThreshold", 0.01f,
@@ -116,7 +125,7 @@ namespace MaskedMimic
             VoiceBackend = Config.Bind("Voice", "Backend", "xtts",
                 new ConfigDescription("Voice model: xtts (fast, less VRAM) or chatterbox (sounds better, slower).",
                     new AcceptableValueList<string>("xtts", "chatterbox")));
-            VoiceLanguage = Config.Bind("Voice", "Language", "de",
+            VoiceLanguage = Config.Bind("Voice", "Language", DefaultLanguage,
                 "Language the mimics speak (de, en, ...).");
             VoiceDevSample = Config.Bind("Voice", "DevSampleFile", "",
                 "Developer option: a WAV file used as voice sample for every copied player when testing.");

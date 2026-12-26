@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.0
+- Experimental local AI voice (off by default, needs a separate local AI server): mimics can speak with a cloned voice of the copied player, heard by all players.
+- Opt-in voice recording: `Voice > RecordMyVoice` (default `No` in this release). A popup asks once if set to `Ask`.
+- Default language of this release is English.
+
 ## 0.6.0
 - New behavior system: mimics act like a teammate (follow groups, explore, approach lone players), get exposed by staring, hitting, fleeing players or being alone with one player, then hunt or flee and disguise again.
 - Mimics only use the normal walkable nav mesh by default and cannot kill by touching while disguised.

@@ -6,6 +6,7 @@
     <RootNamespace>MaskedMimic</RootNamespace>
     <LangVersion>latest</LangVersion>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <DefineConstants>$(DefineConstants);$(ExtraDefineConstants)</DefineConstants>
   </PropertyGroup>
 
   <!-- Maschinenspezifische Pfade (nicht im Repo): siehe LocalPaths.props.example -->
