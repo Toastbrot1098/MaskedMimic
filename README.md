@@ -1,4 +1,4 @@
-﻿# MaskedMimic
+# MaskedMimic
 
 Lethal-Company-Mod (BepInEx): Masked-Gegner, die wie echte Spieler auftreten, deren Stimme lokal klonen und sich zunächst wie Mitspieler verhalten. Alle Modelle (Ollama, STT, TTS) laufen lokal und nur beim Host.
 
@@ -9,6 +9,9 @@ Status: Schritt 5a (Verhalten). Mimics verhalten sich wie Spieler (folgen Gruppe
 2. `dotnet build src/MaskedMimic -c Release`
 3. Die DLL wird automatisch ins Dev-Profil (`ProfileRoot`) kopiert.
 
+## License
+The code in this repository is released under the MIT License (see `LICENSE`). Privacy notes about the optional voice features are in `PRIVACY.md`.
 
+The optional AI server uses third-party models and libraries that keep their own licenses and are **not** part of this repository or the Thunderstore package. For example, the XTTS-v2 voice model may only be used for non-commercial purposes; the user downloads it themselves and accepts its license. Check the license of every model you use.
 
-
+This mod does not contain code from other Lethal Company mods. The game's own classes are patched with Harmony; the game's code is not distributed here.
