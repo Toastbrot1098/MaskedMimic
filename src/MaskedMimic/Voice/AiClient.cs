@@ -62,15 +62,16 @@ namespace MaskedMimic.Voice
             return seconds;
         }
 
-        public static async Task BuildVoiceAsync(string playerId)
+        public static async Task<string> BuildVoiceAsync(string playerId)
         {
             var response = await Http.PostAsync(Url + "/voice/" + Uri.EscapeDataString(playerId) + "/build", new StringContent(""));
             response.EnsureSuccessStatusCode();
+            return await response.Content.ReadAsStringAsync();
         }
 
-        public static async Task<byte[]> TtsAsync(string playerId, string text, string language)
+        public static async Task<byte[]> TtsAsync(string playerId, string text, string language, double imperfection = 0)
         {
-            string json = "{\"player_id\":" + Quote(playerId) + ",\"text\":" + Quote(text) + ",\"language\":" + Quote(language) + "}";
+            string json = "{\"player_id\":" + Quote(playerId) + ",\"text\":" + Quote(text) + ",\"language\":" + Quote(language) + ",\"imperfection\":" + imperfection.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + "}";
             var response = await Http.PostAsync(Url + "/tts", new StringContent(json, Encoding.UTF8, "application/json"));
             response.EnsureSuccessStatusCode();
             return await response.Content.ReadAsByteArrayAsync();

@@ -112,17 +112,35 @@ def voice_build(pid: str):
     have = voices.seconds(pid)
     if have < cfg["min_voice_seconds"]:
         return {"ready": False, "seconds": round(have, 1), "needed": cfg["min_voice_seconds"]}
-    ref = voices.build_reference(pid, cfg["max_voice_seconds"])
+    ref, info = voices.build_reference(pid, cfg["max_voice_seconds"])
     if ref is None:
         return {"ready": False, "seconds": round(have, 1)}
     with gpu_lock:
         tts.set_voice(pid, ref)
-    return {"ready": True, "seconds": round(have, 1)}
+    return dict(info, ready=True, seconds=round(have, 1))
 
 
 @app.get("/voice/{pid}")
 def voice_status(pid: str):
     return {"seconds": round(voices.seconds(pid), 1), "ready": bool(tts and tts.has_voice(pid))}
+
+
+def add_imperfection(wav, pid, level):
+    """Mischt das echte Hintergrundrauschen des Spielers leise unter die erzeugte Stimme."""
+    path = voices.noise_path(pid)
+    if level <= 0 or not os.path.exists(path):
+        return wav
+    import soundfile as sf
+    noise, rate = sf.read(path, dtype="float32")
+    noise = audio.resample(noise, rate, audio.OUT_RATE)
+    if len(noise) < 100:
+        return wav
+    noise = np.tile(noise, int(np.ceil(len(wav) / len(noise))) + 1)
+    start = np.random.randint(0, max(1, len(noise) - len(wav)))
+    noise = noise[start:start + len(wav)]
+    wav_rms = float(np.sqrt(np.mean(wav ** 2))) + 1e-9
+    noise_rms = float(np.sqrt(np.mean(noise ** 2))) + 1e-9
+    return wav + noise * (wav_rms * (0.05 + 0.25 * min(level, 1.0)) / noise_rms)
 
 
 @app.post("/tts")
@@ -150,5 +168,7 @@ def tts_endpoint(payload: dict):
         pieces.append(wav)
         pieces.append(audio.silence(pause))
     out = np.concatenate(pieces[:-1]) if len(pieces) > 1 else pieces[0]
+    if use_clone:
+        out = add_imperfection(out, pid, float(payload.get("imperfection", cfg["imperfection"])))
     headers = {"X-Voice": "clone" if use_clone else "piper", "X-Seconds": str(round(time.time() - t, 2))}
     return Response(content=audio.to_wav_bytes(out), media_type="audio/wav", headers=headers)

@@ -7,7 +7,8 @@ DEFAULTS = {
     "port": 8765,
     "tts_backend": "xtts",          # "xtts" oder "chatterbox"
     "language": "de",
-    "pause_seconds": 0.35,           # Pause zwischen Saetzen
+    "pause_seconds": 0.35,
+    "imperfection": 0.0,           # Pause zwischen Saetzen
     "min_voice_seconds": 10,         # ab so viel Sprachmaterial wird eine Stimme geklont
     "max_voice_seconds": 60,
     "whisper_model": "small",

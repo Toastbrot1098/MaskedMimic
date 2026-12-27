@@ -1,17 +1,29 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
-using Unity.Netcode;
+using UnityEngine;
 
 namespace MaskedMimic.Voice
 {
-    // Nur Host: nimmt Mikro-Clips entgegen, schickt sie an den KI-Server und baut daraus die Stimmprofile.
+    // Nur Host: nimmt Mikro-Clips entgegen und schickt sie an den KI-Server.
+    // Die Stimmprofile werden erst NACH der Runde im Orbit neu gebaut (alle Clips bereinigen, klarste auswaehlen),
+    // damit mitten im Spiel keine Last entsteht.
     internal static class VoiceHost
     {
-        // Ab diesen Gesamt-Sekunden wird das Stimmprofil (neu) gebaut.
-        private static readonly double[] BuildStages = { 10, 30, 60 };
-        private static readonly Dictionary<string, int> Stage = new Dictionary<string, int>();
+        private const double MinSeconds = 10;
+        private static readonly HashSet<string> Dirty = new HashSet<string>();
         private static readonly object Lock = new object();
+        private static bool building;
+        private static bool initialDone;
+        private static float nextCheck;
+
+        public static void Reset()
+        {
+            lock (Lock) { Dirty.Clear(); }
+            initialDone = false;
+            building = false;
+        }
 
         public static void HandleClipFromClient(ulong senderClientId, byte[] pcm16, int rate)
         {
@@ -35,24 +47,63 @@ namespace MaskedMimic.Voice
             {
                 if (!await AiClient.IsReadyAsync()) return;
                 double total = await AiClient.UploadClipAsync(playerId, wav);
-
-                int reached;
-                lock (Lock)
-                {
-                    Stage.TryGetValue(playerId, out reached);
-                    int newStage = reached;
-                    while (newStage < BuildStages.Length && total >= BuildStages[newStage]) newStage++;
-                    if (newStage == reached) { Plugin.Log.LogInfo($"Stimm-Clip von {playerId}: {clipSeconds:0.0}s, insgesamt {total:0}s."); return; }
-                    Stage[playerId] = newStage;
-                }
-
-                await AiClient.BuildVoiceAsync(playerId);
-                Plugin.Log.LogInfo($"Stimmprofil von {playerId} gebaut ({total:0}s Sprachmaterial).");
+                lock (Lock) { Dirty.Add(playerId); }
+                Plugin.Log.LogInfo($"Stimm-Clip von {playerId}: {clipSeconds:0.0}s, insgesamt {total:0}s (Profil wird nach der Runde verbessert).");
             }
             catch (Exception e)
             {
-                Plugin.Log.LogWarning("Stimm-Clip konnte nicht verarbeitet werden: " + e.Message);
+                Plugin.Log.LogWarning("Stimm-Clip konnte nicht hochgeladen werden: " + e.Message);
             }
+        }
+
+        // Wird vom Host regelmaessig aufgerufen. Baut im Orbit die Profile neu, die neues Material haben.
+        public static void OnOrbitTick()
+        {
+            var round = StartOfRound.Instance;
+            if (!Plugin.VoiceEnabled.Value || round == null || !round.inShipPhase || building) return;
+            if (Time.time < nextCheck) return;
+            nextCheck = Time.time + 15f;
+
+            bool hasDirty;
+            lock (Lock) { hasDirty = Dirty.Count > 0; }
+            if (initialDone && !hasDirty) return;
+
+            var names = round.allPlayerScripts
+                .Where(p => p != null && (p.isPlayerControlled || p.isPlayerDead) && !string.IsNullOrEmpty(p.playerUsername))
+                .Select(p => p.playerUsername).Distinct().ToList();
+            if (names.Count == 0) return;
+
+            building = true;
+            Task.Run(async () =>
+            {
+                try { await BuildAllAsync(names); }
+                finally { building = false; }
+            });
+        }
+
+        private static async Task BuildAllAsync(List<string> names)
+        {
+            if (!await AiClient.IsReadyAsync()) return;
+            foreach (string pid in names)
+            {
+                try
+                {
+                    var status = await AiClient.VoiceStatusAsync(pid);
+                    bool dirty;
+                    lock (Lock) { dirty = Dirty.Contains(pid); }
+                    if (!dirty && status.ready) continue;
+                    if (status.seconds < MinSeconds) continue;
+
+                    string info = await AiClient.BuildVoiceAsync(pid);
+                    lock (Lock) { Dirty.Remove(pid); }
+                    Plugin.Log.LogInfo($"Stimmprofil von {pid} verbessert: {info}");
+                }
+                catch (Exception e)
+                {
+                    Plugin.Log.LogWarning($"Stimmprofil von {pid} konnte nicht gebaut werden: {e.Message}");
+                }
+            }
+            initialDone = true;
         }
 
         private static byte[] ToWav(byte[] pcm, int rate)

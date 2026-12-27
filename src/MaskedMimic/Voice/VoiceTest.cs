@@ -42,6 +42,7 @@ namespace MaskedMimic.Voice
             if (isHost)
             {
                 notServerSince = -1f;
+                VoiceHost.OnOrbitTick();
                 if (!serverChecked && Plugin.VoiceAutoStart.Value)
                 {
                     serverChecked = true;
@@ -59,6 +60,7 @@ namespace MaskedMimic.Voice
                 if (serverChecked && Time.time - notServerSince > 10f)
                 {
                     serverChecked = false;
+                    VoiceHost.Reset();
                     AiServer.Stop();
                 }
                 return;
@@ -122,7 +124,7 @@ namespace MaskedMimic.Voice
                 }
 
                 var started = DateTime.Now;
-                byte[] wav = await AiClient.TtsAsync(playerId, text, Plugin.VoiceLanguage.Value);
+                byte[] wav = await AiClient.TtsAsync(playerId, text, Plugin.VoiceLanguage.Value, Plugin.VoiceImperfection.Value);
                 double took = (DateTime.Now - started).TotalSeconds;
                 mainThread.Enqueue(() => Play(marker, wav, playerId, took));
             }

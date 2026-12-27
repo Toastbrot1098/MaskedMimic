@@ -15,7 +15,7 @@ namespace MaskedMimic
     {
         public const string Guid = "com.lopix.maskedmimic";
         public const string Name = "MaskedMimic";
-        public const string Version = "0.9.0";
+        public const string Version = "0.10.0";
     }
 
     [BepInPlugin(PluginInfo.Guid, PluginInfo.Name, PluginInfo.Version)]
@@ -54,6 +54,7 @@ namespace MaskedMimic
         internal static ConfigEntry<float> CorpseChance;
         internal static ConfigEntry<float> CorpseNearbyRadius;
         internal static ConfigEntry<string> RecordMyVoice;
+        internal static ConfigEntry<float> VoiceImperfection;
         internal static ConfigEntry<float> VoiceRecordThreshold;
         internal static ConfigEntry<float> VoiceMaxSecondsPerSession;
         internal static ConfigEntry<bool> VoiceEnabled;
@@ -110,6 +111,9 @@ namespace MaskedMimic
             RecordMyVoice = Config.Bind("Voice", "RecordMyVoice", DefaultRecordMyVoice,
                 new ConfigDescription("Allow the mod to record short clips of YOUR voice (sent to the host only). Ask shows a popup once.",
                     new AcceptableValueList<string>("Ask", "Yes", "No")));
+            VoiceImperfection = Config.Bind("Voice", "MimicImperfection", 0f,
+                new ConfigDescription("0 = clean mimic voice. Higher values mix a little of the player's real microphone background noise under the mimic's speech (host setting).",
+                    new AcceptableValueRange<float>(0f, 1f)));
             VoiceRecordThreshold = Config.Bind("Voice", "RecordThreshold", 0.01f,
                 "Microphone level (0-1) above which speech counts as speaking when recording voice clips.");
             VoiceMaxSecondsPerSession = Config.Bind("Voice", "MaxSecondsPerSession", 240f,
