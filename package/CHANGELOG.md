@@ -1,9 +1,8 @@
 # Changelog
 
-## 0.9.0
-- Experimental local AI voice (off by default, needs a separate local AI server): mimics can speak with a cloned voice of the copied player, heard by all players.
-- Opt-in voice recording: `Voice > RecordMyVoice` (default `No` in this release). A popup asks once if set to `Ask`.
-- Default language of this release is English.
+## 0.9.2
+- This package contains no voice, microphone or AI code. The experimental local AI voice project stays in the source repository only.
+- No functional changes to the masked enemy features compared to 0.6.0.
 
 ## 0.6.0
 - New behavior system: mimics act like a teammate (follow groups, explore, approach lone players), get exposed by staring, hitting, fleeing players or being alone with one player, then hunt or flee and disguise again.

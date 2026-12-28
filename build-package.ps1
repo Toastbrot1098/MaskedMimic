@@ -1,12 +1,12 @@
 # Baut das Thunderstore-Paket: dist\MaskedMimic-<version>.zip
-# Store-Version: Englisch als Standard, keine Stimmaufnahme standardmaessig, keine persoenlichen Daten.
+# Store-Version: ohne Stimm-Code (NOVOICE), Englisch, keine persoenlichen Daten, keine Pfade in der DLL.
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
 Set-Location $root
 
 $storeOut = Join-Path $root "dist\store-build"
 if (Test-Path $storeOut) { Remove-Item $storeOut -Recurse -Force }
-dotnet build src\MaskedMimic -c Release -p:ExtraDefineConstants=THUNDERSTORE -p:ProfileRoot= -p:DebugType=none -p:DebugSymbols=false "-p:PathMap=$root=." -o $storeOut | Out-Null
+dotnet build src\MaskedMimic -c Release "-p:ExtraDefineConstants=THUNDERSTORE%3BNOVOICE" -p:ProfileRoot= -p:DebugType=none -p:DebugSymbols=false "-p:PathMap=$root=." -o $storeOut | Out-Null
 if ($LASTEXITCODE -ne 0) { throw "Build fehlgeschlagen" }
 
 $manifest = Get-Content package\manifest.json -Raw | ConvertFrom-Json

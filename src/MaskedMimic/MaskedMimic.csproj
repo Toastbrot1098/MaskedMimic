@@ -9,6 +9,12 @@
     <DefineConstants>$(DefineConstants);$(ExtraDefineConstants)</DefineConstants>
   </PropertyGroup>
 
+
+  <!-- Store-Version ohne Stimm-Code (Mikro, Serverstart, HTTP): ExtraDefineConstants enthaelt NOVOICE -->
+  <ItemGroup Condition="'$(ExtraDefineConstants)' != '' And $(ExtraDefineConstants.Contains('NOVOICE'))">
+    <Compile Remove="Voice\**\*.cs" />
+    <Compile Remove="Plugin.Voice.cs" />
+  </ItemGroup>
   <!-- Maschinenspezifische Pfade (nicht im Repo): siehe LocalPaths.props.example -->
   <Import Project="..\..\LocalPaths.props" Condition="Exists('..\..\LocalPaths.props')" />
 
