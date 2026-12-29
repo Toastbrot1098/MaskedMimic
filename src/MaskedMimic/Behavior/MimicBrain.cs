@@ -9,12 +9,14 @@ using UnityEngine.AI;
 namespace MaskedMimic.Behavior
 {
     internal enum BrainMode { Camouflage, Exposed, Retreating }
-    internal enum CamoState { Idle, FollowGroup, Explore, ApproachLone }
+    internal enum CamoState { Idle, FollowGroup, Explore, ApproachLone, Lurk }
+    internal enum PersonalityProfile { Aggressive, Shy, Curious, Balanced }
 
     // Nur Host. Steuert einen kopierenden Masked wie einen echten Spieler, bis er auffliegt.
     internal class MimicBrain : MonoBehaviour
     {
         public BrainMode Mode { get; private set; } = BrainMode.Camouflage;
+        public PersonalityProfile Profile { get; private set; } = PersonalityProfile.Balanced;
 
         private MaskedPlayerEnemy masked;
         private MimicMarker marker;
@@ -33,6 +35,7 @@ namespace MaskedMimic.Behavior
         private readonly Dictionary<PlayerControllerB, float> stare = new Dictionary<PlayerControllerB, float>();
         private readonly Dictionary<PlayerControllerB, float> flee = new Dictionary<PlayerControllerB, float>();
         private readonly Dictionary<PlayerControllerB, Vector3> lastPos = new Dictionary<PlayerControllerB, Vector3>();
+        private readonly MovementStyle style = new MovementStyle();
 
         public void Init(MaskedPlayerEnemy owner)
         {
@@ -40,6 +43,9 @@ namespace MaskedMimic.Behavior
             marker = masked.GetComponent<MimicMarker>();
             lastTick = Time.time;
             stateEnd = Time.time + Random.Range(3f, 8f);
+
+            // Wähle Persönlichkeitsprofil basierend auf Config-Weights
+            SelectPersonalityProfile();
 
             if (BrainConfig.WalkableOnly.Value && masked.agent != null)
             {
@@ -49,7 +55,29 @@ namespace MaskedMimic.Behavior
                     masked.agent.areaMask = 1 << walkable;
             }
 
-            Plugin.Log.LogInfo("Brain aktiv: Mimic verhaelt sich wie ein Spieler.");
+            Plugin.Log.LogInfo($"Brain aktiv: Mimic verhaelt sich wie ein Spieler (Profil: {Profile}).");
+        }
+
+        private void SelectPersonalityProfile()
+        {
+            float wAggressive = BrainConfig.PersonalityAggressive.Value;
+            float wShy = BrainConfig.PersonalityShy.Value;
+            float wCurious = BrainConfig.PersonalityCurious.Value;
+            float total = wAggressive + wShy + wCurious;
+
+            if (total <= 0f)
+            {
+                Profile = PersonalityProfile.Balanced;
+                return;
+            }
+
+            float roll = Random.Range(0f, total);
+            if (roll < wAggressive)
+                Profile = PersonalityProfile.Aggressive;
+            else if (roll < wAggressive + wShy)
+                Profile = PersonalityProfile.Shy;
+            else
+                Profile = PersonalityProfile.Curious;
         }
 
         // Wird statt der Vanilla-KI aufgerufen (Tarnphase und Rueckzug).
@@ -101,11 +129,28 @@ namespace MaskedMimic.Behavior
 
         // ---------- Tarnphase ----------
 
+        // Cache für Performance-Optimierung
+        private List<PlayerControllerB> cachedTargets;
+        private float cacheLastUpdate;
+        private const float CacheDuration = 0.5f; // Cache für 0.5 Sekunden gültig
+
         private IEnumerable<PlayerControllerB> Targets()
         {
-            return StartOfRound.Instance.allPlayerScripts
+            float now = Time.time;
+
+            // Cache verwenden wenn noch gültig
+            if (cachedTargets != null && (now - cacheLastUpdate) < CacheDuration)
+            {
+                return cachedTargets;
+            }
+
+            // Cache aktualisieren
+            cachedTargets = StartOfRound.Instance.allPlayerScripts
                 .Where(p => p != null && p.isPlayerControlled && !p.isPlayerDead && !p.isInHangarShipRoom)
                 .ToList();
+            cacheLastUpdate = now;
+
+            return cachedTargets;
         }
 
         private PlayerControllerB Original()
@@ -120,6 +165,13 @@ namespace MaskedMimic.Behavior
         {
             var original = Original();
             var candidates = all.Where(p => p != original).ToList();
+
+            // Bewegungsmuster des kopierten Spielers aufzeichnen (Schritt 6 v1)
+            if (BrainConfig.MovementRecording.Value)
+            {
+                var sample = original != null ? original : all.OrderBy(p => Vector3.Distance(p.transform.position, masked.transform.position)).FirstOrDefault();
+                style.Sample(sample, now);
+            }
 
             // Nicht in der Naehe des Originals herumstehen.
             if (original != null && Vector3.Distance(original.transform.position, masked.transform.position) < BrainConfig.AvoidOriginalDistance.Value
@@ -145,13 +197,16 @@ namespace MaskedMimic.Behavior
                 case CamoState.ApproachLone:
                     MoveNear(followTarget, 2.5f);
                     break;
+                case CamoState.Lurk:
+                    Lurk(followTarget, now);
+                    break;
                 case CamoState.Explore:
                     Explore(original, now);
                     break;
             }
         }
 
-        private bool IsFollowState() => state == CamoState.FollowGroup || state == CamoState.ApproachLone;
+        private bool IsFollowState() => state == CamoState.FollowGroup || state == CamoState.ApproachLone || state == CamoState.Lurk;
 
         private bool TargetValid(PlayerControllerB p) => p != null && p.isPlayerControlled && !p.isPlayerDead && !p.isInHangarShipRoom;
 
@@ -165,11 +220,57 @@ namespace MaskedMimic.Behavior
                                                 && Vector3.Distance(o.transform.position, p.transform.position) < 15f))
                                  .OrderBy(p => Vector3.Distance(p.transform.position, masked.transform.position)).FirstOrDefault();
 
+            // Basis-Weights aus Config
             float wFollow = group != null ? BrainConfig.WeightFollowGroup.Value : 0f;
             float wApproach = lone != null ? BrainConfig.WeightApproachLone.Value : 0f;
             float wExplore = BrainConfig.WeightExplore.Value;
             float wIdle = BrainConfig.WeightIdle.Value;
-            float total = wFollow + wApproach + wExplore + wIdle;
+
+            // Lurk-Ziel (neu): der naechste Spieler in Lurk-Reichweite, sonst kein Lurk
+            var nearest = candidates
+                .OrderBy(p => Vector3.Distance(p.transform.position, masked.transform.position))
+                .FirstOrDefault();
+            float wLurk = 0f;
+            PlayerControllerB lurkTarget = null;
+            if (nearest != null && Vector3.Distance(nearest.transform.position, masked.transform.position) <= BrainConfig.LurkDistance.Value * 2.5f)
+            {
+                wLurk = BrainConfig.WeightLurk.Value;
+                lurkTarget = nearest;
+            }
+
+            // Bewegungsmuster-Anpassung (Schritt 6 v1): fauler kopierter Spieler => faulerer Mimic
+            if (style.HasData)
+                wIdle *= 1f + style.IdleRatio;
+
+            // Anpassen basierend auf Persönlichkeitsprofil
+            switch (Profile)
+            {
+                case PersonalityProfile.Aggressive:
+                    // Aggressive: Higher approach lone, lower idle, kaum Lurken
+                    wApproach *= 1.5f;
+                    wIdle *= 0.5f;
+                    wLurk *= 0.5f;
+                    break;
+                case PersonalityProfile.Shy:
+                    // Shy: Higher explore, lower approach lone, seltener lauern
+                    wExplore *= 1.5f;
+                    wApproach *= 0.5f;
+                    wLurk *= 0.75f;
+                    break;
+                case PersonalityProfile.Curious:
+                    // Curious: Balanced weights, longer explore duration, mag lauern
+                    wFollow *= 1.2f;
+                    wApproach *= 1.2f;
+                    wExplore *= 1.2f;
+                    wLurk *= 1.2f;
+                    break;
+                case PersonalityProfile.Balanced:
+                default:
+                    // Balanced: Default weights (no adjustment)
+                    break;
+            }
+
+            float total = wFollow + wApproach + wLurk + wExplore + wIdle;
             float roll = Random.Range(0f, Mathf.Max(total, 0.0001f));
 
             if (roll < wFollow)
@@ -182,7 +283,12 @@ namespace MaskedMimic.Behavior
                 state = CamoState.ApproachLone;
                 followTarget = lone;
             }
-            else if (roll < wFollow + wApproach + wExplore)
+            else if (roll < wFollow + wApproach + wLurk)
+            {
+                state = CamoState.Lurk;
+                followTarget = lurkTarget;
+            }
+            else if (roll < wFollow + wApproach + wLurk + wExplore)
             {
                 state = CamoState.Explore;
             }
@@ -194,8 +300,14 @@ namespace MaskedMimic.Behavior
             float duration = state == CamoState.Idle
                 ? Random.Range(3f, 8f)
                 : Random.Range(BrainConfig.StateMinSeconds.Value, Mathf.Max(BrainConfig.StateMinSeconds.Value, BrainConfig.StateMaxSeconds.Value));
+
+            // Curious-Profil: Länger explore
+            if (Profile == PersonalityProfile.Curious && state == CamoState.Explore)
+                duration *= 1.5f;
+
             stateEnd = now + duration;
-            Plugin.Log.LogInfo($"Mimic-Zustand: {state} ({duration:0}s)");
+            string styleInfo = style.HasData ? $" [Stil: Idle {style.IdleRatio:P0}, Ø {style.AvgSpeed:0.0} m/s]" : "";
+            Plugin.Log.LogInfo($"Mimic-Zustand: {state} ({duration:0}s) [Profil: {Profile}]{styleInfo}");
         }
 
         // Liefert den naechsten Spieler der groessten nahen Gruppe (mind. 2 Spieler).
@@ -248,6 +360,60 @@ namespace MaskedMimic.Behavior
                 Go(targetPos);
         }
 
+        // Lurk (neu, Roadmap Schritt 6): bleibt in der Naehe eines Spielers,
+        // bewegt sich unauffällig (kein Laufen, gelegentliches Umpositionieren),
+        // ohne ihn zu folgen oder zu nah zu kommen.
+        private float nextLurkMove;
+
+        private void Lurk(PlayerControllerB target, float now)
+        {
+            if (!TargetValid(target))
+            {
+                state = CamoState.Idle;
+                stateEnd = now + Random.Range(3f, 8f);
+                return;
+            }
+
+            SetRunning(false); // beim Lurken niemals rennen
+
+            Vector3 targetPos = target.transform.position;
+            Vector3 flat = masked.transform.position - targetPos;
+            flat.y = 0f;
+            float distance = flat.magnitude;
+            float keep = BrainConfig.LurkDistance.Value;
+
+            // Zu weit weg: langsam zum Spieler wandern
+            if (distance > keep * 1.6f)
+            {
+                Go(targetPos);
+                return;
+            }
+
+            // Zu nah: subtil ein bisschen zurueckweichen
+            if (distance < keep * 0.5f)
+            {
+                Go(targetPos + flat.normalized * keep);
+                return;
+            }
+
+            // In der Lurk-Zone: nur alle paar Sekunden neu entscheiden, damit ein
+            // begonnener Weg zu Ende gelaufen wird (sonst zuckt der Mimic).
+            // Fauler kopierter Spieler => fauler Lurker.
+            if (now < nextLurkMove) return;
+            bool lazy = style.HasData && style.IdleRatio > 0.5f;
+            nextLurkMove = now + (lazy ? Random.Range(5f, 10f) : Random.Range(3f, 7f));
+
+            if (Random.Range(0f, 100f) < (lazy ? 25f : 40f))
+            {
+                Vector3 side = Quaternion.Euler(0f, Random.Range(-60f, 60f), 0f) * flat.normalized;
+                Go(targetPos + side * keep);
+            }
+            else
+            {
+                Stop();
+            }
+        }
+
         private void Explore(PlayerControllerB original, float now)
         {
             SetRunning(false);
@@ -292,7 +458,17 @@ namespace MaskedMimic.Behavior
                 if (Time.time - lastEntranceUse < 4f) return;
                 lastEntranceUse = Time.time;
                 Vector3 target = RoundManager.FindMainEntrancePosition(true, !masked.isOutside);
-                Traverse.Create(masked).Method("TeleportMaskedEnemyAndSync", target, !masked.isOutside).GetValue();
+
+                try
+                {
+                    Traverse.Create(masked).Method("TeleportMaskedEnemyAndSync", target, !masked.isOutside).GetValue();
+                }
+                catch (System.Exception e)
+                {
+                    Plugin.Log.LogError($"Fehler beim Teleport zur Entrance: {e.Message}");
+                    // Fallback: Versuche normalen Weg zum Eingang
+                    Go(door);
+                }
             }
             else
             {
@@ -424,15 +600,27 @@ namespace MaskedMimic.Behavior
             stateEnd = Time.time + 3f;
             hasGoal = false;
             aloneTimer = 0f;
-            stare.Clear();
-            flee.Clear();
-            lastPos.Clear();
+            CleanupPlayerDictionaries();
 
             if (target != null)
             {
                 MimicNetwork.Reassign(masked, target);
                 marker = masked.GetComponent<MimicMarker>();
             }
+        }
+
+        // Bereinigt Dictionary-Einträge für Spieler, die nicht mehr aktiv sind
+        private void CleanupPlayerDictionaries()
+        {
+            var activePlayers = Targets().ToList();
+
+            // Entferne Einträge für Spieler, die nicht mehr in der Liste sind
+            stare.Keys.ToList().Where(p => !activePlayers.Contains(p)).ToList()
+                .ForEach(p => stare.Remove(p));
+            flee.Keys.ToList().Where(p => !activePlayers.Contains(p)).ToList()
+                .ForEach(p => flee.Remove(p));
+            lastPos.Keys.ToList().Where(p => !activePlayers.Contains(p)).ToList()
+                .ForEach(p => lastPos.Remove(p));
         }
 
         // ---------- Bewegungs-Helfer ----------

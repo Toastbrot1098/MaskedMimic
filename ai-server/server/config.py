@@ -23,7 +23,7 @@ DEFAULTS = {
     "xtts_cond_chunk_len": 4,
     "chatterbox_exaggeration": 0.6,
     "chatterbox_cfg_weight": 0.35,
-    "piper_voice": "de_DE-thorsten-medium",
+    "piper_voices": {"de": "de_DE-thorsten-medium", "en": "en_US-lessac-medium"},
 }
 
 

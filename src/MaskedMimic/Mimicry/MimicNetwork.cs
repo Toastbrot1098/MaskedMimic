@@ -64,7 +64,7 @@ namespace MaskedMimic.Mimicry
             Send(masked, target);
         }
 
-        private static void Send(MaskedPlayerEnemy masked, PlayerControllerB target)
+        internal static void Send(MaskedPlayerEnemy masked, PlayerControllerB target)
         {
             var network = NetworkManager.Singleton;
             if (network == null || !network.IsServer) return;
@@ -109,7 +109,7 @@ namespace MaskedMimic.Mimicry
         }
 
         // Laeuft auf Host und Clients: gleicher Anzug, gleiche Cosmetics (ueber MoreCompany), Eintrag im Schiffscomputer.
-        private static void Apply(MaskedPlayerEnemy masked, PlayerControllerB target)
+        internal static void Apply(MaskedPlayerEnemy masked, PlayerControllerB target)
         {
             var marker = masked.GetComponent<MimicMarker>();
             if (marker != null && marker.Target == target) return;

@@ -48,7 +48,8 @@ namespace MaskedMimic.Voice
                     serverChecked = true;
                     Task.Run(async () =>
                     {
-                        bool alreadyRunning = await AiClient.IsReadyAsync();
+                        // Auch ein noch ladender Server zaehlt, sonst wird ein zweiter gestartet.
+                        bool alreadyRunning = !(await AiClient.HealthAsync()).StartsWith("nicht erreichbar");
                         if (!alreadyRunning)
                             mainThread.Enqueue(() => { AiServer.Start(); Task.Run(WatchHealthAsync); });
                     });

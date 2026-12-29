@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.9.3
+- Voice build only (not the Thunderstore package): includes the optional local AI voice features; the plugin only sends audio to a loopback address.
+- Fixed: Lurking mimics no longer twitch; a loading AI server is no longer started a second time.
+- Fixed: Corpse-becomes-masked now initializes the behavior system and sends network messages, consistent with normal mimic behavior.
+- Improved: MimicBrain dictionary cleanup when players disconnect or die, preventing memory leaks during frequent disguise changes.
+- Fixed: MimicNetwork.Apply() and Send() made internal for consistent usage across mimic types.
+- Fixed: Removed duplicate Send() method in MimicNetwork.cs.
+- Improved: Added error handling and fallback mechanism to MimicBrain.GoToEntrance() for more robust teleportation.
+- Improved: Performance optimization - Targets() method now uses caching (0.5s cache duration) for better performance with large player groups.
+- New: Personality profiles for mimics (Aggressive, Shy, Curious, Balanced) - mimics now behave differently based on randomly selected profile, increasing realism.
+- New: Movement pattern recording (roadmap step 6, v1) - the mod records how the copied player moves (idle ratio, average speed) and adapts the mimic's behavior to it (e.g. a lazy player produces a lazier mimic). Configurable via "MovementRecording".
+- New: Lurk behavior (roadmap step 6) - the mimic can now loiter near the nearest player instead of following or exploring: it keeps a configurable distance, never runs, and shifts its position subtly, adapting to the copied player's movement style (lazier players get a calmer lurk). Configurable via "WeightLurk" and "LurkDistance".
+- Fixed: State distribution bug in MimicBrain.ChooseState - the Lurk weight was missing from the total, making the Idle state unreachable when the Lurk weight was >= the Idle weight.
+- Build verified: 0 warnings, 0 errors.
+
 ## 0.9.2
 - This package contains no voice, microphone or AI code. The experimental local AI voice project stays in the source repository only.
 - No functional changes to the masked enemy features compared to 0.6.0.

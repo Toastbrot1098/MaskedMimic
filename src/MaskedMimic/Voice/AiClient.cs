@@ -10,7 +10,26 @@ namespace MaskedMimic.Voice
     {
         private static readonly HttpClient Http = new HttpClient { Timeout = TimeSpan.FromSeconds(90) };
 
-        private static string Url => Plugin.VoiceServerUrl.Value.TrimEnd('/');
+        private static bool warned;
+
+        // Sicherheitsregel: Audio darf NUR an einen Server auf diesem Computer gehen (127.0.0.1 / localhost / ::1).
+        private static string Url
+        {
+            get
+            {
+                string raw = (Plugin.VoiceServerUrl.Value ?? "").Trim().TrimEnd('/');
+                if (!Uri.TryCreate(raw, UriKind.Absolute, out var uri) || !uri.IsLoopback || (uri.Scheme != "http" && uri.Scheme != "https"))
+                {
+                    if (!warned)
+                    {
+                        warned = true;
+                        Plugin.Log.LogError("Voice > ServerUrl muss auf diesen Computer zeigen (127.0.0.1 oder localhost). Es wird nichts gesendet.");
+                    }
+                    throw new InvalidOperationException("ServerUrl is not a loopback address.");
+                }
+                return raw;
+            }
+        }
 
         public static async Task<string> HealthAsync()
         {

@@ -11,6 +11,9 @@ namespace MaskedMimic.Behavior
         public static ConfigEntry<float> StareSeconds, StareDistance, StareAngle, FleeSpeed, FleeSeconds;
         public static ConfigEntry<float> AloneRadius, AloneAttackSeconds;
         public static ConfigEntry<float> RedisguiseChance, RetreatMinDistance, RetreatUnseenSeconds;
+        public static ConfigEntry<float> PersonalityAggressive, PersonalityShy, PersonalityCurious;
+        public static ConfigEntry<bool> MovementRecording;
+        public static ConfigEntry<float> WeightLurk, LurkDistance;
 
         public static void Init(ConfigFile c)
         {
@@ -35,6 +38,18 @@ namespace MaskedMimic.Behavior
             RedisguiseChance = c.Bind(s, "RedisguiseChancePercent", 25f, "When exposed: chance in percent to flee and disguise again instead of attacking.");
             RetreatMinDistance = c.Bind(s, "RetreatMinDistance", 30f, "Distance (m) from all players needed before disguising again.");
             RetreatUnseenSeconds = c.Bind(s, "RetreatUnseenSeconds", 10f, "Seconds nobody may see the mimic before it disguises again.");
+
+            // Persönlichkeitsprofile (Weights für Verhaltensmodi)
+            PersonalityAggressive = c.Bind(s, "PersonalityAggressive", 0.3f, "Weight for aggressive personality (higher approach lone, lower idle).");
+            PersonalityShy = c.Bind(s, "PersonalityShy", 0.4f, "Weight for shy personality (higher explore, lower approach lone).");
+            PersonalityCurious = c.Bind(s, "PersonalityCurious", 0.3f, "Weight for curious personality (balanced weights, longer explore).");
+
+            // Bewegungsmuster-Aufzeichnung (Roadmap Schritt 6, Version 1)
+            MovementRecording = c.Bind(s, "MovementRecording", true, "Record how the copied player moves (idle ratio, average speed) and adapt the mimic's behavior to it.");
+
+            // Lurking-Verhalten (neu): Mimic bleibt in der Nähe, bewegt sich subtil
+            WeightLurk = c.Bind(s, "WeightLurk", 2f, "How likely the mimic lurks near a player without following or approaching.");
+            LurkDistance = c.Bind(s, "LurkDistance", 8f, "Distance (m) the mimic keeps while lurking near a player.");
         }
     }
 }

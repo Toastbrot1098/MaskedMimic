@@ -33,7 +33,7 @@ Everything can be changed in `BepInEx/config/com.lopix.maskedmimic.cfg`. Spawn, 
 | Spawning | ChanceIndoor / ChanceOutdoor (percent per round) | 5 / 0 |
 | Spawning | DelayMinSeconds / DelayMaxSeconds after landing | 20 / 180 |
 | Mimic | CopyPlayers, Selection (NotNearby / Random), NotNearbyDistance, IncludeDeadPlayers, FixMonitorBodycam | true, NotNearby, 25, true, true |
-| Behavior | Enabled, WalkableAreasOnly, activity weights, StareSeconds, FleeSpeed, AloneAttackSeconds, RedisguiseChancePercent, ... | see config file |
+| Behavior | Enabled, WalkableAreasOnly, activity weights, StareSeconds, FleeSpeed, AloneAttackSeconds, RedisguiseChancePercent, PersonalityAggressive/Shy/Curious, MovementRecording, WeightLurk, LurkDistance, ... | see config file |
 | Corpse | CorpseBecomesMasked, Chance (percent), NearbyRadius (m) | true, 25, 20 |
 | Debug | SpawnKeyEnabled, SpawnKey | true, F9 |
 

@@ -12,7 +12,9 @@ class PiperBackend:
 
     def __init__(self, cfg):
         from piper import PiperVoice
-        model = os.path.join(BASE, "models", "piper", cfg["piper_voice"] + ".onnx")
+        voices = cfg["piper_voices"]
+        name = voices.get(cfg["language"], voices["en"])
+        model = os.path.join(BASE, "models", "piper", name + ".onnx")
         self.voice = PiperVoice.load(model)
 
     def synth(self, text: str) -> np.ndarray:

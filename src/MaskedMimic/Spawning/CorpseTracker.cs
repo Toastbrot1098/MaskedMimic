@@ -2,6 +2,8 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using GameNetcodeStuff;
+using MaskedMimic.Behavior;
+using MaskedMimic.Mimicry;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.AI;
@@ -111,7 +113,34 @@ namespace MaskedMimic.Spawning
             body.DeactivateBody(setActive: false);
             masked.CreateMimicClientRpc(masked.NetworkObject, inFactory, (int)dead.playerClientId);
 
+            // Initialisiere MimicBrain und sende Network-Message für Konsistenz mit normalem Mimic-Verhalten
+            if (BrainConfig.Enabled.Value && masked.GetComponent<MimicBrain>() == null)
+            {
+                SpawnController.Instance?.StartCoroutine(InitializeBrain(masked, dead));
+            }
+
             Plugin.Log.LogInfo($"Leiche von {dead.playerUsername} ist zum Masked geworden.");
+        }
+
+        private static IEnumerator InitializeBrain(MaskedPlayerEnemy masked, PlayerControllerB target)
+        {
+            // Warte bis Masked vollständig initialisiert ist
+            float waited = 0f;
+            while (masked != null && masked.thisNetworkObject == null && waited < 20f)
+            {
+                waited += Time.deltaTime;
+                yield return null;
+            }
+
+            if (masked == null || target == null) yield break;
+
+            // Apply cosmetics und Radar (wie bei normalem Mimic)
+            MimicNetwork.Apply(masked, target);
+            MimicNetwork.Send(masked, target);
+
+            // Initialisiere Brain
+            if (masked.GetComponent<MimicBrain>() == null)
+                masked.gameObject.AddComponent<MimicBrain>().Init(masked);
         }
     }
 }

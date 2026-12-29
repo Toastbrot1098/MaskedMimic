@@ -5,6 +5,9 @@
     <AssemblyName>MaskedMimic</AssemblyName>
     <RootNamespace>MaskedMimic</RootNamespace>
     <LangVersion>latest</LangVersion>
+    <!-- Release: keine lokalen Pfade (PDB-Verweis) in der DLL -->
+    <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
+    <PathMap>$(MSBuildProjectDirectory)=.</PathMap>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <DefineConstants>$(DefineConstants);$(ExtraDefineConstants)</DefineConstants>
   </PropertyGroup>

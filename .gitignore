@@ -27,3 +27,7 @@ ai-server/venv-cb/
 
 ai-server/voices/
 ai-server/server_config.json
+
+# Lokale Backups und Logs
+backups/
+dev_log.txt

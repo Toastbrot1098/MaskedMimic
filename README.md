@@ -15,3 +15,6 @@ The code in this repository is released under the MIT License (see `LICENSE`). P
 The optional AI server uses third-party models and libraries that keep their own licenses and are **not** part of this repository or the Thunderstore package. For example, the XTTS-v2 voice model may only be used for non-commercial purposes; the user downloads it themselves and accepts its license. Check the license of every model you use.
 
 This mod does not contain code from other Lethal Company mods. The game's own classes are patched with Harmony; the game's code is not distributed here.
+
+## Credits
+Created by Toastbrot1098 (Lopix). Developed together with Claude (Anthropic) as AI coding assistant.
