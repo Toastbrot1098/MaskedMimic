@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.9.3
+- Voice build: the mod no longer starts the AI server. Start it before the game; the host only looks for it locally.
 - Voice build only (not the Thunderstore package): includes the optional local AI voice features; the plugin only sends audio to a loopback address.
 - Fixed: Lurking mimics no longer twitch; a loading AI server is no longer started a second time.
 - Fixed: Corpse-becomes-masked now initializes the behavior system and sends network messages, consistent with normal mimic behavior.

@@ -43,15 +43,17 @@ namespace MaskedMimic.Voice
             {
                 notServerSince = -1f;
                 VoiceHost.OnOrbitTick();
-                if (!serverChecked && Plugin.VoiceAutoStart.Value)
+                if (!serverChecked)
                 {
+                    // Der Server wird von Hand gestartet (run_server.bat). Der Host sucht ihn nur lokal.
                     serverChecked = true;
                     Task.Run(async () =>
                     {
-                        // Auch ein noch ladender Server zaehlt, sonst wird ein zweiter gestartet.
-                        bool alreadyRunning = !(await AiClient.HealthAsync()).StartsWith("nicht erreichbar");
-                        if (!alreadyRunning)
-                            mainThread.Enqueue(() => { AiServer.Start(); Task.Run(WatchHealthAsync); });
+                        string health = await AiClient.HealthAsync();
+                        if (health.StartsWith("nicht erreichbar"))
+                            Plugin.Log.LogWarning("No local server found");
+                        else
+                            Plugin.Log.LogInfo("Local server found: " + health);
                     });
                 }
             }
@@ -62,7 +64,6 @@ namespace MaskedMimic.Voice
                 {
                     serverChecked = false;
                     VoiceHost.Reset();
-                    AiServer.Stop();
                 }
                 return;
             }
@@ -87,19 +88,6 @@ namespace MaskedMimic.Voice
             string text = Phrases[UnityEngine.Random.Range(0, Phrases.Length)];
             busy = true;
             Task.Run(() => SpeakAsync(marker, playerId, text));
-        }
-
-        // Schreibt nach dem Start regelmaessig den Server-Status ins Log, bis er bereit ist (oder 10 Minuten um sind).
-        private async Task WatchHealthAsync()
-        {
-            for (int i = 0; i < 30; i++)
-            {
-                await Task.Delay(20000);
-                string health = await AiClient.HealthAsync();
-                string exit = AiServer.ExitInfo();
-                Plugin.Log.LogInfo("KI-Server Status: " + health + " | Prozess: " + exit);
-                if (health.Contains("\"ready\":true") || exit.StartsWith("beendet")) return;
-            }
         }
 
         private async Task SpeakAsync(MimicMarker marker, string playerId, string text)
@@ -151,7 +139,5 @@ namespace MaskedMimic.Voice
         }
         private static void Tip(string message) => HUDManager.Instance?.DisplayTip("MaskedMimic", message);
 
-        private void OnApplicationQuit() => AiServer.Stop();
-        private void OnDestroy() => AiServer.Stop();
     }
 }
