@@ -69,13 +69,13 @@ namespace MaskedMimic.Voice
             string title = german ? "MASKEDMIMIC - STIMMAUFNAHME" : "MASKEDMIMIC - VOICE RECORDING";
             string body = german
                 ? "Diese Mod kann kurze Ausschnitte deiner Stimme aufnehmen, damit Mimics spaeter wie du klingen.\n\n" +
-                  "- Die Clips gehen nur an den Host und werden dort lokal gespeichert.\n" +
-                  "- Sie werden auf dem Rechner des Hosts verarbeitet. Es wird nichts ins Internet gesendet.\n" +
+                  "- Die Clips werden lokal auf dem Rechner des Hosts gespeichert und verarbeitet.\n" +
+                  "- Sie gehen ueber die Spielverbindung (ggf. uebers Internet) nur an den Host, nichts an Dritte.\n" +
                   "- Aufgenommen wird nur, was du ohnehin im Voice-Chat sagst.\n" +
                   "- Du kannst das jederzeit in der Config aendern (Voice > RecordMyVoice)."
                 : "This mod can record short clips of your voice so mimics can sound like you later.\n\n" +
-                  "- Clips are only sent to the host and stored locally there.\n" +
-                  "- They are processed on the host's computer. Nothing is sent to the internet.\n" +
+                  "- Clips are stored and processed locally on the host's computer.\n" +
+                  "- They travel over the game connection (possibly the internet) to the host only, never to third parties.\n" +
                   "- Only what you already say in voice chat is recorded.\n" +
                   "- You can change this anytime in the config (Voice > RecordMyVoice).";
             string footer = german ? "[J] Einverstanden          [N] Keine Aufnahme" : "[Y] I agree          [N] Do not record";
