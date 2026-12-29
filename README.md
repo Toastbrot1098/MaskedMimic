@@ -9,6 +9,9 @@ Status: Schritt 5a (Verhalten). Mimics verhalten sich wie Spieler (folgen Gruppe
 2. `dotnet build src/MaskedMimic -c Release`
 3. Die DLL wird automatisch ins Dev-Profil (`ProfileRoot`) kopiert.
 
+## Download / Build it yourself
+There is no ready-made download of the voice version. If you want it, you have to build it yourself: install the .NET SDK and Lethal Company, then follow the steps under "Bauen" above (in short: copy `LocalPaths.props.example` to `LocalPaths.props`, adjust the paths, run `dotnet build src/MaskedMimic -c Release`). The host also needs the [AI server](https://github.com/Toastbrot1098/MaskedMimic-AI-Server) and starts it before the game.
+
 ## License
 The code in this repository is released under the MIT License (see `LICENSE`). Privacy notes about the optional voice features are in `PRIVACY.md`.
 
