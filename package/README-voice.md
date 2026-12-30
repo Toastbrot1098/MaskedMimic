@@ -15,7 +15,7 @@ Source code (MIT license): https://github.com/Toastbrot1098/MaskedMimic
 - **Stable radar dot and body cam** - fixes the wildly spinning direction indicator of masked enemies and gives the mimic's monitor body cam a calm view.
 - **Spawns on every moon** - per-round chance (in percent) for a masked to spawn inside and/or outside, on any moon and any interior.
 - **Bodies can rise (experimental)** - a dead player's body can rise as a masked copy once no other living player is nearby.
-- **Local AI voice (experimental, opt-in)** - the mimic can speak with a locally cloned voice of the copied player. All models run locally on the host's PC; no audio is uploaded anywhere. See below.
+- **Local AI voice (experimental, opt-in)** - the mimic can speak with a locally cloned voice of the copied player. All models run locally on the host's PC; no audio is sent to any third party. See below.
 - **Host test keys** - the host can spawn a masked in front of them (default F9) and make the nearest mimic speak with the copied player's voice (default F10) during a round.
 
 ## Voice - what runs and where data goes
@@ -47,7 +47,7 @@ Everything can be changed in `BepInEx/config/com.lopix.maskedmimic.cfg`. Spawn, 
 - No third-party uploads - voice data stays on your machine and the lobby's host.
 - It only uses the game's existing multiplayer connection to keep the mimics in sync and (if you opt in) to send your voice clips to the host.
 - It does not read or write files outside its own config file, the AI server folder and log files.
-- It does not start other programs beyond the optional local AI server (which you configure yourself).
+- It does not start any other program. The optional local AI server is started by the host by hand.
 
 ## Known issues / not yet done
 - The behavior system is new and lightly tested. Turn off `Behavior > Enabled` to get plain copying without the custom behavior.
