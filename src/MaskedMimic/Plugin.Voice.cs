@@ -12,7 +12,7 @@ namespace MaskedMimic
         private const string DefaultLanguage = "en";
         private const string DefaultRecordMyVoice = "No";
 #else
-        private const string DefaultLanguage = "de";
+        private const string DefaultLanguage = "en";
         private const string DefaultRecordMyVoice = "Ask";
 #endif
 
